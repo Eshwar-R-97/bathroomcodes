@@ -25,7 +25,8 @@ export async function POST(request: Request) {
     address: str(body.address, 200) || undefined,
     lat: Number(body.lat),
     lng: Number(body.lng),
-    code: str(body.code, 40),
+    kind: body.kind === "open" ? "open" : "code",
+    code: body.kind === "open" ? "OPEN" : str(body.code, 40),
     note: str(body.note, 140) || undefined,
   };
 

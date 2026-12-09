@@ -1,5 +1,51 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-08T00:00:00.000Z",
-  "places": {}
+  "updatedAt": "2026-12-09T01:51:44.089Z",
+  "places": {
+    "relation/20676683": {
+      "id": "relation/20676683",
+      "name": "Hennepin County Medical Center",
+      "address": "701 Park Avenue",
+      "lat": 44.971203,
+      "lng": -93.2603581,
+      "codes": [
+        {
+          "code": "7134",
+          "at": "2026-12-09T01:40:17.644Z"
+        }
+      ]
+    },
+    "way/62155099": {
+      "id": "way/62155099",
+      "name": "814 Southeast 11th Avenue",
+      "address": "814 Southeast 11th Avenue",
+      "lat": 44.9865057,
+      "lng": -93.2360333,
+      "codes": [
+        {
+          "code": "8412#",
+          "at": "2026-12-09T01:44:18.058Z"
+        }
+      ]
+    },
+    "way/198986888": {
+      "id": "way/198986888",
+      "name": "Linden Avenue West",
+      "address": "Linden Avenue West",
+      "lat": 44.9761861,
+      "lng": -93.2831823,
+      "codes": [
+        {
+          "code": "OPEN",
+          "kind": "open",
+          "at": "2026-12-09T01:51:44.089Z"
+        },
+        {
+          "code": "OPEN",
+          "kind": "open",
+          "at": "2026-12-09T01:50:05.823Z"
+        }
+      ]
+    }
+  }
 }
