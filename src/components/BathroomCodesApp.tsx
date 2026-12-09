@@ -10,6 +10,8 @@ import { haptic } from "@/lib/haptics";
 import Jester from "./Jester";
 import ToiletSlot from "./ToiletSlot";
 import Deck from "./Deck";
+import { QuestHud } from "./Quests";
+import { useQuest } from "@/lib/quest";
 import Buddies from "./Buddies";
 import { comicSfx } from "./ComicSfx";
 
@@ -65,6 +67,7 @@ export default function BathroomCodesApp() {
   const abortRef = useRef<AbortController | null>(null);
   const mapWrapRef = useRef<HTMLDivElement>(null);
   const [dockOpen, setDockOpen] = useState(false);
+  const quest = useQuest();
 
 
   useEffect(() => {
@@ -172,10 +175,12 @@ export default function BathroomCodesApp() {
           focus={focus}
           onMapClick={onMapClick}
           onPlaceClick={(p) => select(placeToCandidate(p))}
+          route={quest.current && (quest.phase === "enroute" || quest.phase === "arrived") ? quest.route?.path : null}
         />
 
         <div className="map-halftone pointer-events-none absolute inset-0 z-[400]" />
         <Buddies />
+        <QuestHud onSaved={setData} />
         {/* Header floating over the map */}
         <header className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="pointer-events-auto w-fit rounded-xl border-4 border-[var(--ink)] bg-[var(--grape)] px-3 py-1.5 sm:px-4 sm:py-2 shadow-[6px_6px_0_var(--ink)]">

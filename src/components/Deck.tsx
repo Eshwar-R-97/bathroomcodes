@@ -4,15 +4,17 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { haptic } from "@/lib/haptics";
 import { comicSfx } from "./ComicSfx";
+import Quests from "./Quests";
 import type { Place } from "@/lib/types";
 
-type Tab = "panic" | "wild" | "shame" | "quiz";
+type Tab = "panic" | "wild" | "shame" | "quiz" | "quests";
 
 const CARDS: { id: Tab; suit: string; rank: string; label: string; color: string }[] = [
   { id: "panic", suit: "♥", rank: "!", label: "PANIC", color: "var(--toxic-orange)" },
   { id: "wild", suit: "🃏", rank: "W", label: "WILD CARD", color: "var(--acid)" },
   { id: "shame", suit: "♠", rank: "☠", label: "SHAME", color: "var(--lilac)" },
   { id: "quiz", suit: "♦", rank: "Q", label: "RANKED", color: "#fff36b" },
+  { id: "quests", suit: "♣", rank: "J", label: "QUESTS", color: "#ff5cc8" },
 ];
 
 /* ---------- helpers ---------- */
@@ -529,6 +531,7 @@ function Quiz({ places, onGo }: { places: Place[]; onGo: (p: Place) => void }) {
 const TITLES: Record<Tab, { title: string; quip: string[]; expression: "grin" | "laugh" | "wink" | "shock" }> = {
   panic: { title: "PANIC BUTTON", quip: ["HOLD IT! HOLD IT!", "Clench and run, baby.", "Every second counts!"], expression: "shock" },
   wild: { title: "WILD CARD", quip: ["Pick a card. Any toilet.", "Feeling lucky, punk?", "The house always wins."], expression: "wink" },
+  quests: { title: "EVIL QUESTS", quip: ["MWAHAHA."], expression: "wink" },
   quiz: { title: "RANKED", quip: ["Prove it.", "What’s the code, genius?", "No cheating."], expression: "grin" },
   shame: { title: "HALL OF SHAME", quip: ["Look at these clowns.", "Liars, all of them!", "I’m so proud."], expression: "laugh" },
 };
@@ -612,6 +615,7 @@ export default function Deck({
                     {open === "wild" && <Wild places={places} onGo={go} />}
                     {open === "shame" && <Shame places={places} onGo={go} />}
                     {open === "quiz" && <Quiz places={places} onGo={go} />}
+                    {open === "quests" && <Quests places={places} onStarted={() => set(null)} />}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -621,7 +625,7 @@ export default function Deck({
       </AnimatePresence>
 
       {/* tab strip: three big playing cards filling the width */}
-      <div className="relative grid grid-cols-2 gap-2 p-2 sm:grid-cols-4 sm:gap-4 sm:p-4">
+      <div className="relative grid grid-cols-6 gap-2 p-2 sm:grid-cols-5 sm:gap-3 sm:p-4 xl:gap-4">
         {CARDS.map((c, i) => {
           const active = open === c.id;
           return (
@@ -639,7 +643,7 @@ export default function Deck({
               whileTap={{ scale: 0.95 }}
               aria-pressed={active}
               aria-label={c.label}
-              className={`relative flex h-[76px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border-[3px] border-[var(--ink)] bg-[var(--paper)] px-2 text-[var(--ink)] shadow-[4px_4px_0_var(--ink)] sm:h-[116px] sm:gap-2 xl:flex-row xl:gap-4 ${
+              className={`${i < 3 ? "col-span-2" : "col-span-3"} relative flex h-[64px] min-w-0 sm:col-span-1 flex-col items-center justify-center gap-1.5 rounded-xl border-[3px] border-[var(--ink)] bg-[var(--paper)] px-2 text-[var(--ink)] shadow-[4px_4px_0_var(--ink)] sm:h-[116px] sm:gap-2 xl:flex-row xl:gap-4 ${
                 active ? "outline outline-[4px] outline-offset-2 outline-[var(--acid)]" : ""
               }`}
             >
