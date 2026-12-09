@@ -7,7 +7,7 @@ A community map of bathroom codes. Click a building, read its code, drop a new o
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000  (landing)  ·  /map  (the map)
+npm run dev        # http://localhost:3000
 ```
 
 ## Where the codes live
@@ -36,7 +36,7 @@ Shape:
 ## Stack
 
 Next.js (frontend + API in one app) · Leaflet + OpenStreetMap tiles · Overpass/Nominatim for building lookup
-· Three.js (react-three-fiber) for the hero toilet · Motion for animations.
+· Motion for animations.
 
 ## Mascot
 

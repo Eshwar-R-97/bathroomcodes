@@ -1,5 +1,5 @@
-import Landing from "@/components/landing/Landing";
+import BathroomCodesApp from "@/components/BathroomCodesApp";
 
 export default function Home() {
-  return <Landing />;
+  return <BathroomCodesApp />;
 }
