@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+import { haptic } from "@/lib/haptics";
 
 /**
  * Comic-book sound effects that pop up where you click.
@@ -90,6 +91,7 @@ export default function ComicSfx() {
     const onPointer = (e: PointerEvent) => {
       const el = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-sfx]");
       if (!el || (el as HTMLButtonElement).disabled) return;
+      haptic("tap");
       spawn(e.clientX, e.clientY, el.dataset.sfx || undefined);
     };
     const onCustom = (e: Event) => {

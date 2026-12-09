@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Bangers, Comic_Neue, Luckiest_Guy, Space_Mono } from "next/font/google";
+import { Patrick_Hand, Space_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import ComicSfx from "@/components/ComicSfx";
 import "./globals.css";
 
-const display = Luckiest_Guy({ variable: "--font-luckiest", subsets: ["latin"], weight: "400" });
-const sfx = Bangers({ variable: "--font-bangers", subsets: ["latin"], weight: "400" });
-const body = Comic_Neue({ variable: "--font-comic", subsets: ["latin"], weight: ["400", "700"] });
+// VTKS Animal 2 by Douglas Vitkauskas (dafont) — free for personal use only.
+// Used for titles and sound effects; body text stays hand-lettered for readability.
+const vtks = localFont({ src: "../fonts/vtks-animal-2.ttf", variable: "--font-title", display: "swap" });
+const body = Patrick_Hand({ variable: "--font-body", subsets: ["latin"], weight: "400" });
 const mono = Space_Mono({ variable: "--font-spacemono", subsets: ["latin"], weight: ["400", "700"] });
 
 export const metadata: Metadata = {
@@ -21,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${display.variable} ${sfx.variable} ${body.variable} ${mono.variable} h-full antialiased`}
+      className={`${vtks.variable} ${body.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
         {children}

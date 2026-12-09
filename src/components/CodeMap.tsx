@@ -25,11 +25,28 @@ const pin = (active: boolean) =>
     tooltipAnchor: [0, -30],
   });
 
-const clickIcon = L.divIcon({
+/** A dagger stabs down, punches a jagged hole, cracks spread and debris flies. */
+const DEBRIS = [
+  [-26, -18], [24, -22], [-30, 10], [28, 12], [-8, -30], [10, 28],
+];
+const stabIcon = L.divIcon({
   className: "",
-  html: `<div class="click-ping"></div>`,
-  iconSize: [22, 22],
-  iconAnchor: [11, 11],
+  iconSize: [90, 90],
+  iconAnchor: [45, 45],
+  html: `<div class="stab">
+    <svg class="stab-cracks" viewBox="0 0 90 90" aria-hidden="true">
+      <path d="M45 45 L18 30 L8 34 M45 45 L70 22 L80 24 M45 45 L76 58 M45 45 L30 76 L24 86 M45 45 L56 80" />
+    </svg>
+    <div class="stab-rim"></div>
+    <div class="stab-hole"></div>
+    ${DEBRIS.map(([x, y]) => `<span class="stab-debris" style="--dx:${x}px;--dy:${y}px"></span>`).join("")}
+    <svg class="stab-blade" viewBox="0 0 30 90" aria-hidden="true">
+      <rect x="11" y="2" width="8" height="20" rx="3" fill="#6d28d9" stroke="#0b0710" stroke-width="3"/>
+      <rect x="3" y="22" width="24" height="7" rx="2" fill="#39ff14" stroke="#0b0710" stroke-width="3"/>
+      <path d="M8 29 L22 29 L15 88 Z" fill="#e9e4f5" stroke="#0b0710" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M15 31 L15 80" stroke="#ffffff" stroke-width="2"/>
+    </svg>
+  </div>`,
 });
 
 function ClickHandler({ onMapClick }: { onMapClick: Props["onMapClick"] }) {
@@ -44,6 +61,17 @@ function ClickHandler({ onMapClick }: { onMapClick: Props["onMapClick"] }) {
       if (timer.current) clearTimeout(timer.current);
     },
   });
+  return null;
+}
+
+/** Leaflet doesn't notice when its box changes size (dock opening); tell it. */
+function AutoResize() {
+  const map = useMap();
+  useEffect(() => {
+    const ro = new ResizeObserver(() => map.invalidateSize({ animate: false }));
+    ro.observe(map.getContainer());
+    return () => ro.disconnect();
+  }, [map]);
   return null;
 }
 
@@ -79,6 +107,7 @@ export default function CodeMap({ places, selected, clickPoint, focus, onMapClic
       />
       <ClickHandler onMapClick={onMapClick} />
       <FlyTo focus={focus} />
+      <AutoResize />
 
       {selected?.outline && (
         <Polygon
@@ -87,7 +116,9 @@ export default function CodeMap({ places, selected, clickPoint, focus, onMapClic
         />
       )}
 
-      {clickPoint && !selected && <Marker position={clickPoint} icon={clickIcon} interactive={false} />}
+      {clickPoint && (
+        <Marker key={clickPoint.join(",")} position={clickPoint} icon={stabIcon} interactive={false} zIndexOffset={-100} />
+      )}
 
       {places.map((p) => (
         <Marker
