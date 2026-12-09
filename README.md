@@ -29,11 +29,12 @@ Shape:
 
 ## Demo data
 
-`data/codes.json` ships with ~25 obviously fictional bathrooms (fake names, fake codes) so the
-map and cards have something to show. They're tagged `"demo": true`.
+`data/codes.json` ships with ~30 **real Minneapolis places (from OpenStreetMap) with made-up codes**,
+just so the map and cards have something to show. They're tagged `"demo": true`.
+Remove them before sharing the site widely, so nobody tries a fake code at a real business.
 
 ```bash
-node scripts/demo-data.mjs           # (re)generate demo places
+node scripts/demo-data.mjs           # replace demo places with a fresh random set
 node scripts/demo-data.mjs --remove  # remove all demo places
 ```
 
