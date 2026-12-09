@@ -1,0 +1,427 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #0b0710;
+  --night: #12061f;
+  --grape: #2a0d45;
+  --grape-2: #6d28d9;
+  --lilac: #c4b5fd;
+  --acid: #39ff14;
+  --toxic-orange: #ff7a1a;
+  --paper: #fdf8ec;
+}
+
+@theme inline {
+  --font-sans: var(--font-comic);
+  --font-mono: var(--font-spacemono);
+  --font-display: var(--font-luckiest);
+}
+
+html,
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-comic), "Comic Sans MS", system-ui, sans-serif;
+  font-weight: 700;
+}
+
+/* ---------- type ---------- */
+
+/* Big chunky cartoon lettering */
+.font-display {
+  font-family: var(--font-luckiest), "Arial Black", sans-serif;
+  letter-spacing: 0.02em;
+}
+.font-sfx {
+  font-family: var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.04em;
+}
+
+/* Fat ink outline drawn *behind* the fill (paint-order), then stacked offset shadows */
+.comic-title,
+.comic-title-dark {
+  font-family: var(--font-luckiest), "Arial Black", sans-serif;
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0.09em var(--ink);
+  paint-order: stroke fill;
+}
+.comic-title {
+  color: var(--acid);
+  text-shadow:
+    0.05em 0.05em 0 var(--ink),
+    0.09em 0.09em 0 var(--ink),
+    0.13em 0.13em 0 var(--grape-2);
+}
+.comic-title-dark {
+  color: var(--grape-2);
+  text-shadow:
+    0.05em 0.05em 0 var(--ink),
+    0.09em 0.09em 0 var(--ink),
+    0.13em 0.13em 0 var(--acid);
+}
+
+/* ---------- old-comic printing textures ---------- */
+
+/* Ben-Day halftone dots (light dots, for dark backgrounds) */
+.halftone {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.35) 1.4px, transparent 1.9px);
+  background-size: 10px 10px;
+}
+/* Ink dots, for light backgrounds */
+.halftone-dark {
+  background-image: radial-gradient(circle, rgb(11 7 16 / 0.55) 1.3px, transparent 1.8px);
+  background-size: 9px 9px;
+}
+
+/*
+ * Stipple shading: two dot layers, the big one only in the "shadow" corner,
+ * so dots appear to grow toward the dark side like printed comic shading.
+ */
+.stipple {
+  position: relative;
+}
+.stipple::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background-image:
+    radial-gradient(circle, rgb(11 7 16 / 0.7) 2.6px, transparent 3.1px),
+    radial-gradient(circle, rgb(11 7 16 / 0.55) 1.3px, transparent 1.8px);
+  background-size: 11px 11px, 11px 11px;
+  background-position: 0 0, 5.5px 5.5px;
+  -webkit-mask-image: linear-gradient(135deg, transparent 45%, black 100%);
+  mask-image: linear-gradient(135deg, transparent 45%, black 100%);
+  opacity: 0.55;
+}
+
+/* Comic cover sunbursts */
+.sunburst {
+  background:
+    radial-gradient(circle at 70% 50%, transparent 0 18%, rgb(11 7 16 / 0.45) 75%),
+    repeating-conic-gradient(from 0deg at 70% 50%, var(--grape) 0deg 7deg, #3b1366 7deg 14deg);
+}
+.sunburst-acid {
+  background:
+    radial-gradient(circle at 30% 50%, transparent 0 20%, rgb(11 7 16 / 0.35) 80%),
+    repeating-conic-gradient(from 0deg at 30% 50%, #2fd60f 0deg 8deg, var(--acid) 8deg 16deg);
+}
+
+/* ---------- comic components ---------- */
+
+.ink-panel {
+  border: 5px solid var(--ink);
+  box-shadow: 9px 9px 0 var(--ink);
+  border-radius: 4px;
+}
+/* every panel gets stipple shading in its lower-right corner */
+.ink-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background-image:
+    radial-gradient(circle, rgb(11 7 16 / 0.6) 2.4px, transparent 2.9px),
+    radial-gradient(circle, rgb(11 7 16 / 0.45) 1.2px, transparent 1.7px);
+  background-size: 11px 11px, 11px 11px;
+  background-position: 0 0, 5.5px 5.5px;
+  -webkit-mask-image: linear-gradient(140deg, transparent 55%, black 100%);
+  mask-image: linear-gradient(140deg, transparent 55%, black 100%);
+  opacity: 0.45;
+}
+
+.comic-btn {
+  display: inline-block;
+  font-family: var(--font-luckiest), "Arial Black", sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  padding: 0.35em 0.8em 0.2em;
+  border: 4px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: rotate(-1.5deg);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.comic-btn:hover {
+  transform: rotate(0deg) translate(-2px, -2px);
+  box-shadow: 9px 9px 0 var(--ink);
+}
+.comic-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+/* Speech bubble with a tail */
+.bubble {
+  position: relative;
+  background: #fff;
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 28px;
+  padding: 14px 20px;
+  box-shadow: 5px 5px 0 var(--ink);
+  font-family: var(--font-comic), "Comic Sans MS", sans-serif;
+  font-weight: 700;
+}
+.bubble::before,
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 38px;
+  border-style: solid;
+}
+.bubble::before {
+  bottom: -26px;
+  border-width: 26px 22px 0 0;
+  border-color: var(--ink) transparent transparent transparent;
+}
+.bubble::after {
+  bottom: -15px;
+  left: 42px;
+  border-width: 16px 13px 0 0;
+  border-color: #fff transparent transparent transparent;
+}
+
+/* Rectangular narration box */
+.caption-box {
+  background: #fff36b;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  padding: 4px 10px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 700;
+}
+
+/* Starburst: outline + offset shadow via stacked drop-shadows on the wrapper */
+.burst-wrap {
+  filter: drop-shadow(4px 0 0 var(--ink)) drop-shadow(-4px 0 0 var(--ink)) drop-shadow(0 4px 0 var(--ink))
+    drop-shadow(0 -4px 0 var(--ink)) drop-shadow(6px 6px 0 var(--ink));
+}
+.burst {
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(
+    50% 0%, 59% 18%, 77% 6%, 75% 27%, 97% 22%, 84% 41%, 100% 52%, 82% 61%, 94% 80%,
+    72% 76%, 70% 98%, 56% 83%, 44% 100%, 38% 80%, 18% 92%, 22% 71%, 0% 68%, 15% 52%,
+    2% 34%, 23% 32%, 16% 10%, 36% 20%
+  );
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.35) 1.6px, transparent 2px);
+  background-size: 8px 8px;
+}
+.burst-text,
+.sfx-word {
+  font-family: var(--font-bangers), Impact, sans-serif;
+  letter-spacing: 0.04em;
+  -webkit-text-stroke: 0.1em var(--ink);
+  paint-order: stroke fill;
+  text-shadow:
+    0.06em 0.06em 0 var(--ink),
+    0.1em 0.1em 0 var(--ink);
+  line-height: 0.9;
+}
+.burst-text {
+  color: #fff;
+}
+.sfx-fill {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.4) 1.8px, transparent 2.3px);
+  background-size: 9px 9px;
+}
+
+/* Marker strike-through for the "what we don't do" list (one stroke per wrapped line) */
+.marker-strike {
+  background-image: linear-gradient(var(--toxic-orange), var(--toxic-orange));
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 0.1em;
+}
+
+/* Marquees */
+.marquee {
+  animation: marquee 28s linear infinite;
+}
+.marquee-reverse {
+  animation-direction: reverse;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}
+
+/* ---------- the map page ---------- */
+
+.joker-panel {
+  background-color: var(--grape);
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 0.07) 1.4px, transparent 1.9px),
+    repeating-linear-gradient(-45deg, transparent 0 22px, rgb(255 255 255 / 0.025) 22px 44px);
+  background-size: 10px 10px, auto;
+}
+
+/* Turn the standard OSM tiles into a purple/green night map */
+.joker-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(110deg) saturate(1.6) brightness(0.8);
+}
+/* halftone dots printed over the whole map */
+.map-halftone {
+  background-image: radial-gradient(circle, rgb(11 7 16 / 0.35) 1.1px, transparent 1.6px);
+  background-size: 6px 6px;
+}
+.joker-map.leaflet-container {
+  background: var(--night);
+  cursor: crosshair;
+  font-family: var(--font-comic), system-ui, sans-serif;
+}
+.joker-map .leaflet-control-attribution {
+  background: rgb(18 6 31 / 0.8);
+  color: var(--lilac);
+}
+.joker-map .leaflet-control-attribution a {
+  color: var(--acid);
+}
+
+.joker-pin {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: var(--grape-2);
+  border: 3px solid var(--ink);
+  outline: 2px solid var(--acid);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.15s;
+}
+.joker-pin span {
+  transform: rotate(45deg);
+  font-size: 16px;
+}
+.joker-pin:hover {
+  transform: rotate(-45deg) scale(1.15);
+}
+.joker-pin.is-active {
+  background: var(--acid);
+  animation: wobble 0.9s ease-in-out infinite;
+}
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(-45deg) scale(1.15);
+  }
+  50% {
+    transform: rotate(-30deg) scale(1.2);
+  }
+}
+
+.click-ping {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 3px solid var(--acid);
+  animation: ping 1s ease-out infinite;
+}
+@keyframes ping {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.joker-tooltip.leaflet-tooltip {
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 700;
+}
+.joker-tooltip.leaflet-tooltip-top::before {
+  border-top-color: var(--ink);
+}
+
+.code-card.just-saved {
+  animation: pop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.85) rotate(-6deg);
+  }
+  to {
+    transform: scale(1) rotate(1deg);
+  }
+}
+
+/* ---------- jester speech bubbles ---------- */
+.jester-bubble {
+  background: #fff;
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 26px;
+  padding: 10px 16px;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--font-comic), "Comic Sans MS", sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.jester-bubble::before,
+.jester-bubble::after {
+  content: "";
+  position: absolute;
+  border-style: solid;
+}
+/* tail pointing down-left toward the jester (bubble sits to his right) */
+.jester-bubble-right::before {
+  left: 14px;
+  bottom: -24px;
+  border-width: 24px 0 0 22px;
+  border-color: var(--ink) transparent transparent transparent;
+}
+.jester-bubble-right::after {
+  left: 19px;
+  bottom: -14px;
+  border-width: 15px 0 0 13px;
+  border-color: #fff transparent transparent transparent;
+}
+.jester-bubble-left::before {
+  right: 14px;
+  bottom: -24px;
+  border-width: 24px 22px 0 0;
+  border-color: var(--ink) transparent transparent transparent;
+}
+.jester-bubble-left::after {
+  right: 19px;
+  bottom: -14px;
+  border-width: 15px 13px 0 0;
+  border-color: #fff transparent transparent transparent;
+}
+.jester-bubble-top::before {
+  left: calc(50% - 12px);
+  bottom: -24px;
+  border-width: 24px 12px 0 12px;
+  border-color: var(--ink) transparent transparent transparent;
+}
+.jester-bubble-top::after {
+  left: calc(50% - 7px);
+  bottom: -14px;
+  border-width: 15px 7px 0 7px;
+  border-color: #fff transparent transparent transparent;
+}
