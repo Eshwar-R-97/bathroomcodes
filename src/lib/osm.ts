@@ -12,7 +12,7 @@ export type Candidate = {
   outline?: [number, number][];
 };
 
-type OsmElement = {
+export type OsmElement = {
   type: "node" | "way" | "relation";
   id: number;
   lat?: number;
@@ -20,6 +20,7 @@ type OsmElement = {
   center?: { lat: number; lon: number };
   geometry?: { lat: number; lon: number }[];
   tags?: Record<string, string>;
+  nodes?: number[];
 };
 
 // Free public Overpass servers. The main one gets overloaded, so fall back to mirrors.
@@ -29,14 +30,17 @@ const OVERPASS_SERVERS = [
   "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ];
 
-async function overpass(query: string, signal?: AbortSignal): Promise<OsmElement[] | null> {
+export async function overpass(query: string, signal?: AbortSignal, timeoutMs = 6000): Promise<OsmElement[] | null> {
   for (const server of OVERPASS_SERVERS) {
     if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
     try {
       // Give each server 6s, then move on to the next one.
-      const perServer = AbortSignal.any([AbortSignal.timeout(6000), ...(signal ? [signal] : [])]);
+      const perServer = AbortSignal.any([AbortSignal.timeout(timeoutMs), ...(signal ? [signal] : [])]);
       const res = await fetch(server, { method: "POST", body: new URLSearchParams({ data: query }), signal: perServer });
-      if (res.ok) return ((await res.json()) as { elements: OsmElement[] }).elements;
+      if (!res.ok) continue;
+      // some servers answer 200 with an HTML page or {"error": ...}: only accept real results
+      const json = (await res.json().catch(() => null)) as { elements?: OsmElement[] } | null;
+      if (Array.isArray(json?.elements)) return json.elements;
     } catch (err) {
       if (signal?.aborted) throw err;
     }

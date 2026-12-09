@@ -3,7 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { useEffect, useMemo, useRef } from "react";
-import { MapContainer, Marker, Polygon, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import type { Candidate } from "@/lib/osm";
 import { MPLS_BOUNDS, MPLS_CENTER, type Place } from "@/lib/types";
 
@@ -14,7 +14,27 @@ type Props = {
   focus: { lat: number; lng: number; zoom?: number; key: number } | null;
   onMapClick: (lat: number, lng: number) => void;
   onPlaceClick: (p: Place) => void;
+  /** quest walking route (Dijkstra), start -> target */
+  route?: [number, number][] | null;
 };
+
+const targetIcon = L.divIcon({
+  className: "",
+  html: `<div class="quest-target"><span>☠</span></div>`,
+  iconSize: [44, 44],
+  iconAnchor: [22, 22],
+});
+const startIcon = L.divIcon({ className: "", html: `<div class="quest-start"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] });
+
+function FitRoute({ route }: { route: Props["route"] }) {
+  const map = useMap();
+  const key = route ? `${route[0]}|${route[route.length - 1]}` : "";
+  useEffect(() => {
+    if (route && route.length > 1) map.flyToBounds(L.latLngBounds(route), { padding: [50, 50], duration: 1.1, maxZoom: 17 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, map]);
+  return null;
+}
 
 const pin = (active: boolean) =>
   L.divIcon({
@@ -83,7 +103,7 @@ function FlyTo({ focus }: { focus: Props["focus"] }) {
   return null;
 }
 
-export default function CodeMap({ places, selected, clickPoint, focus, onMapClick, onPlaceClick }: Props) {
+export default function CodeMap({ places, selected, clickPoint, focus, onMapClick, onPlaceClick, route }: Props) {
   const icons = useMemo(() => ({ on: pin(true), off: pin(false) }), []);
   const b = MPLS_BOUNDS;
 
@@ -108,6 +128,16 @@ export default function CodeMap({ places, selected, clickPoint, focus, onMapClic
       <ClickHandler onMapClick={onMapClick} />
       <FlyTo focus={focus} />
       <AutoResize />
+      <FitRoute route={route} />
+
+      {route && route.length > 1 && (
+        <>
+          <Polyline positions={route} pathOptions={{ color: "#0b0710", weight: 11, opacity: 0.9, lineCap: "round", lineJoin: "round" }} interactive={false} />
+          <Polyline positions={route} pathOptions={{ color: "#39ff14", weight: 5, dashArray: "1 12", lineCap: "round", className: "quest-route" }} interactive={false} />
+          <Marker position={route[0]} icon={startIcon} interactive={false} />
+          <Marker position={route[route.length - 1]} icon={targetIcon} interactive={false} zIndexOffset={1000} />
+        </>
+      )}
 
       {selected?.outline && (
         <Polygon
