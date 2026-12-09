@@ -3,6 +3,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { getStore } from "@netlify/blobs";
 import type { CodesFile, Leaderboard, Player, Submission } from "./types";
+// Bundled into the build: the starting point for a fresh Netlify blob store.
+import seedCodes from "../../data/codes.json";
 
 /**
  * No database: just JSON files.
@@ -10,6 +12,7 @@ import type { CodesFile, Leaderboard, Player, Submission } from "./types";
  * - Locally they live in `data/` in this repo (codes.json, leaderboard.json). Edit by hand whenever.
  * - On Netlify the filesystem is read-only, so the same JSON lives in Netlify Blobs
  *   (store "bathroom-codes", same file names as keys). Zero setup: Netlify wires it up.
+ *   The first time, the blob starts as a copy of the data/codes.json that was deployed.
  *   Force a mode with CODES_STORE=file or CODES_STORE=netlify.
  */
 
@@ -80,11 +83,7 @@ function jsonFile<T>(name: string, empty: () => T) {
 
 /* ---------- bathroom codes ---------- */
 
-const codesFile = jsonFile<CodesFile>("codes.json", () => ({
-  version: 1,
-  updatedAt: new Date().toISOString(),
-  places: {},
-}));
+const codesFile = jsonFile<CodesFile>("codes.json", () => structuredClone(seedCodes) as CodesFile);
 
 export const readCodes = () => codesFile.read();
 

@@ -12,11 +12,17 @@ npm run dev        # http://localhost:3000
 
 ## Where the codes live
 
-There is no database. Everything is one JSON file:
+There is no database. Everything is JSON files (`codes.json`, plus `leaderboard.json` for the ranked quiz):
 
 - **Locally:** `data/codes.json`. Submissions write straight to it. Edit it by hand whenever.
 - **On Netlify:** the server can't write files, so the same JSON lives in **Netlify Blobs**
   (store `bathroom-codes`, key `codes.json`). Netlify wires this up automatically: no setup.
+  The first time the live site runs, the blob starts as a copy of the deployed `data/codes.json`;
+  after that the blob is the source of truth (redeploying doesn't overwrite it).
+  Grab the live file anytime from `/api/codes`.
+- **Simultaneous submissions:** locally, writes go through a queue in the server process.
+  On Netlify, each write is compare-and-swap: it only lands if nobody else wrote since it read,
+  otherwise it re-reads and retries (up to 5×). Two people submitting at once never overwrite each other.
 - Force either mode with `CODES_STORE=file` or `CODES_STORE=netlify`.
 
 Shape:
@@ -43,6 +49,13 @@ node scripts/demo-data.mjs --remove  # remove all demo places
 1. Push this repo to GitHub.
 2. Netlify → **Add new site → Import from Git** → pick the repo. Defaults are fine (Next.js is detected).
 3. Done. Codes submitted on the live site are stored in Netlify Blobs.
+
+## Quests
+
+The jester hands out quests from the **QUESTS** card. Accept one and the app downloads the
+walkable street network around you from OpenStreetMap and runs **Dijkstra's algorithm**
+(`src/lib/route.ts`) to draw the walking route. When you arrive (GPS within 40 m, or tap HERE),
+the jester demands the bathroom code, and it goes straight into the codes file.
 
 ## Stack
 
