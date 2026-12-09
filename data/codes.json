@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T01:51:44.089Z",
+  "updatedAt": "2026-12-09T01:55:38.722Z",
   "places": {
     "relation/20676683": {
       "id": "relation/20676683",
@@ -46,6 +46,475 @@
           "at": "2026-12-09T01:50:05.823Z"
         }
       ]
+    },
+    "node/990000000001": {
+      "id": "node/990000000001",
+      "name": "The Clown Car Café",
+      "lat": 44.94421,
+      "lng": -93.30627,
+      "codes": [
+        {
+          "code": "9222",
+          "note": "men’s room",
+          "at": "2026-12-03T08:55:08.049Z",
+          "reports": 6
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000002": {
+      "id": "node/990000000002",
+      "name": "Jester's Pawn & Pizza",
+      "lat": 45.02783,
+      "lng": -93.30857,
+      "codes": [
+        {
+          "code": "9653*",
+          "note": "back hallway",
+          "at": "2026-11-18T20:38:09.846Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000003": {
+      "id": "node/990000000003",
+      "name": "Big Top Burrito Barn",
+      "lat": 45.01897,
+      "lng": -93.27564,
+      "codes": [
+        {
+          "code": "3488",
+          "note": "ask for key",
+          "at": "2026-11-27T22:49:42.812Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000004": {
+      "id": "node/990000000004",
+      "name": "Honk Honk Hot Dogs",
+      "lat": 45.01106,
+      "lng": -93.31847,
+      "codes": [
+        {
+          "code": "4829#",
+          "at": "2026-11-21T20:04:19.396Z"
+        },
+        {
+          "code": "OPEN",
+          "kind": "open",
+          "at": "2026-09-03T02:37:24.396Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000005": {
+      "id": "node/990000000005",
+      "name": "The Rubber Chicken Library",
+      "lat": 45.0222,
+      "lng": -93.30081,
+      "codes": [
+        {
+          "code": "7409",
+          "note": "women’s room",
+          "at": "2026-11-20T17:55:51.310Z"
+        },
+        {
+          "code": "5945#",
+          "at": "2026-09-12T01:47:31.806Z"
+        },
+        {
+          "code": "1428",
+          "note": "buy something first",
+          "at": "2026-09-01T21:43:26.364Z"
+        },
+        {
+          "code": "8214",
+          "at": "2026-08-17T20:42:11.390Z"
+        },
+        {
+          "code": "1895#",
+          "note": "back hallway",
+          "at": "2026-07-15T20:25:01.438Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000006": {
+      "id": "node/990000000006",
+      "name": "Squeaky Shoe Outlet",
+      "lat": 44.93281,
+      "lng": -93.29097,
+      "codes": [
+        {
+          "code": "3717",
+          "at": "2026-12-02T19:01:37.433Z"
+        },
+        {
+          "code": "2434#",
+          "at": "2026-10-23T05:12:48.234Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000007": {
+      "id": "node/990000000007",
+      "name": "Pie-in-the-Face Bakery",
+      "lat": 45.0087,
+      "lng": -93.28666,
+      "codes": [
+        {
+          "code": "8850",
+          "at": "2026-11-23T01:51:00.212Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000008": {
+      "id": "node/990000000008",
+      "name": "Balloon Animal Hospital",
+      "lat": 44.92141,
+      "lng": -93.27625,
+      "codes": [
+        {
+          "code": "2285",
+          "note": "back hallway",
+          "at": "2026-12-03T04:05:45.942Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000009": {
+      "id": "node/990000000009",
+      "name": "Seltzer Bottle Brewery",
+      "lat": 44.99748,
+      "lng": -93.21389,
+      "codes": [
+        {
+          "code": "5100",
+          "note": "back hallway",
+          "at": "2026-11-22T06:20:40.421Z"
+        },
+        {
+          "code": "4675",
+          "at": "2026-09-02T23:07:03.946Z"
+        },
+        {
+          "code": "OPEN",
+          "kind": "open",
+          "at": "2026-06-09T19:55:38.524Z",
+          "reports": 3
+        },
+        {
+          "code": "3293",
+          "note": "ask for key",
+          "at": "2026-05-25T15:27:49.216Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000010": {
+      "id": "node/990000000010",
+      "name": "Unicycle Repair Co.",
+      "lat": 45.01412,
+      "lng": -93.31379,
+      "codes": [
+        {
+          "code": "OPEN",
+          "kind": "open",
+          "at": "2026-12-08T04:51:52.905Z"
+        },
+        {
+          "code": "1559",
+          "note": "women’s room",
+          "at": "2026-08-25T18:41:32.857Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000011": {
+      "id": "node/990000000011",
+      "name": "The Whoopee Cushion Lounge",
+      "lat": 45.02876,
+      "lng": -93.29943,
+      "codes": [
+        {
+          "code": "9298#",
+          "at": "2026-12-01T10:30:22.472Z"
+        },
+        {
+          "code": "9257#",
+          "note": "women’s room",
+          "at": "2026-08-07T02:13:20.381Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000012": {
+      "id": "node/990000000012",
+      "name": "Juggler's Gym",
+      "lat": 44.98466,
+      "lng": -93.29117,
+      "codes": [
+        {
+          "code": "OPEN",
+          "kind": "open",
+          "at": "2026-11-25T15:57:48.645Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000013": {
+      "id": "node/990000000013",
+      "name": "Confetti Cannon Arcade",
+      "lat": 44.96875,
+      "lng": -93.29706,
+      "codes": [
+        {
+          "code": "5829#",
+          "at": "2026-12-04T10:27:10.061Z",
+          "reports": 2
+        },
+        {
+          "code": "9595#",
+          "at": "2026-10-28T12:44:56.501Z"
+        },
+        {
+          "code": "9681#",
+          "note": "men’s room",
+          "at": "2026-07-07T09:05:00.163Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000014": {
+      "id": "node/990000000014",
+      "name": "Tiny Bicycle Bistro",
+      "lat": 44.99244,
+      "lng": -93.29092,
+      "codes": [
+        {
+          "code": "7448",
+          "at": "2026-11-21T17:26:48.726Z"
+        },
+        {
+          "code": "6066#",
+          "at": "2026-09-07T14:19:53.860Z",
+          "reports": 6
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000015": {
+      "id": "node/990000000015",
+      "name": "Greasepaint Gas & Go",
+      "lat": 44.92937,
+      "lng": -93.27265,
+      "codes": [
+        {
+          "code": "2974",
+          "note": "back hallway",
+          "at": "2026-11-18T13:08:43.083Z",
+          "reports": 1
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000016": {
+      "id": "node/990000000016",
+      "name": "The Laughing Gargoyle Pub",
+      "lat": 44.91045,
+      "lng": -93.31164,
+      "codes": [
+        {
+          "code": "6423*",
+          "at": "2026-11-24T03:33:20.144Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000017": {
+      "id": "node/990000000017",
+      "name": "Trapdoor Thrift",
+      "lat": 44.93737,
+      "lng": -93.21939,
+      "codes": [
+        {
+          "code": "1570",
+          "note": "buy something first",
+          "at": "2026-11-26T18:36:51.653Z",
+          "reports": 3
+        },
+        {
+          "code": "1122",
+          "note": "ask for key",
+          "at": "2026-11-03T11:27:52.362Z",
+          "reports": 3
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000018": {
+      "id": "node/990000000018",
+      "name": "Fun House Mirror Museum",
+      "lat": 44.99943,
+      "lng": -93.22025,
+      "codes": [
+        {
+          "code": "4670",
+          "note": "ask for key",
+          "at": "2026-11-22T05:00:49.897Z"
+        },
+        {
+          "code": "9130",
+          "at": "2026-08-16T19:37:43.518Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000019": {
+      "id": "node/990000000019",
+      "name": "Calliope Coffee",
+      "lat": 44.99823,
+      "lng": -93.31914,
+      "codes": [
+        {
+          "code": "6699",
+          "note": "buy something first",
+          "at": "2026-11-19T21:45:55.588Z"
+        },
+        {
+          "code": "8800",
+          "note": "women’s room",
+          "at": "2026-08-13T12:50:52.267Z",
+          "reports": 3
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000020": {
+      "id": "node/990000000020",
+      "name": "Hall of Mirrors Hostel",
+      "lat": 44.90395,
+      "lng": -93.30952,
+      "codes": [
+        {
+          "code": "5355",
+          "at": "2026-11-20T17:17:07.123Z",
+          "reports": 5
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000021": {
+      "id": "node/990000000021",
+      "name": "Cotton Candy Coworking",
+      "lat": 44.99519,
+      "lng": -93.30049,
+      "codes": [
+        {
+          "code": "1795#",
+          "note": "ask for key",
+          "at": "2026-11-26T23:30:05.350Z"
+        },
+        {
+          "code": "2651",
+          "note": "ask for key",
+          "at": "2026-10-30T22:09:35.112Z"
+        },
+        {
+          "code": "3809",
+          "at": "2026-09-02T03:55:43.767Z",
+          "reports": 1
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000022": {
+      "id": "node/990000000022",
+      "name": "Knife Thrower's Diner",
+      "lat": 44.95491,
+      "lng": -93.20899,
+      "codes": [
+        {
+          "code": "8893#",
+          "note": "women’s room",
+          "at": "2026-11-23T02:29:33.638Z"
+        },
+        {
+          "code": "7368",
+          "at": "2026-09-13T15:10:31.639Z",
+          "reports": 5
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000023": {
+      "id": "node/990000000023",
+      "name": "Banana Peel Bowling",
+      "lat": 44.94888,
+      "lng": -93.26075,
+      "codes": [
+        {
+          "code": "1311",
+          "note": "men’s room",
+          "at": "2026-11-28T08:33:34.227Z"
+        },
+        {
+          "code": "OPEN",
+          "kind": "open",
+          "at": "2026-11-05T07:50:37.451Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000024": {
+      "id": "node/990000000024",
+      "name": "Spinning Plate Sushi",
+      "lat": 44.94823,
+      "lng": -93.3053,
+      "codes": [
+        {
+          "code": "7693",
+          "at": "2026-12-05T22:52:32.358Z"
+        }
+      ],
+      "demo": true
+    },
+    "node/990000000025": {
+      "id": "node/990000000025",
+      "name": "Mime Time Laundromat",
+      "lat": 44.972,
+      "lng": -93.27997,
+      "codes": [
+        {
+          "code": "4379",
+          "note": "back hallway",
+          "at": "2026-12-02T23:58:54.360Z"
+        },
+        {
+          "code": "OPEN",
+          "kind": "open",
+          "at": "2026-11-16T11:19:13.265Z"
+        },
+        {
+          "code": "5998",
+          "note": "men’s room",
+          "at": "2026-08-02T04:21:19.564Z"
+        },
+        {
+          "code": "9503",
+          "note": "back hallway",
+          "at": "2026-05-12T08:58:11.651Z"
+        },
+        {
+          "code": "3073#",
+          "note": "back hallway",
+          "at": "2026-04-03T20:08:47.835Z",
+          "reports": 3
+        }
+      ],
+      "demo": true
     }
   }
 }

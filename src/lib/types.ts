@@ -19,6 +19,8 @@ export type Place = {
   lng: number;
   /** Newest first. Every submission is kept. */
   codes: CodeEntry[];
+  /** Fictional sample data (scripts/demo-data.mjs). */
+  demo?: boolean;
 };
 
 export type CodesFile = {

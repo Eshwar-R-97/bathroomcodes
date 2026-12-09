@@ -27,6 +27,16 @@ Shape:
                  "codes": [{ "code": "1234#", "note": "ask for key", "at": "..." }] } } }
 ```
 
+## Demo data
+
+`data/codes.json` ships with ~25 obviously fictional bathrooms (fake names, fake codes) so the
+map and cards have something to show. They're tagged `"demo": true`.
+
+```bash
+node scripts/demo-data.mjs           # (re)generate demo places
+node scripts/demo-data.mjs --remove  # remove all demo places
+```
+
 ## Deploy (free) on Netlify
 
 1. Push this repo to GitHub.
