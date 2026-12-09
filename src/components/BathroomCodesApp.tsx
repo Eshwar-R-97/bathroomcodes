@@ -3,9 +3,14 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { lookupAt, searchPlaces, type Candidate } from "@/lib/osm";
-import type { CodesFile, Place } from "@/lib/types";
+import type { CodeEntry, CodesFile, Place } from "@/lib/types";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
+import { haptic } from "@/lib/haptics";
 import Jester from "./Jester";
+import ToiletSlot from "./ToiletSlot";
+import Deck from "./Deck";
+import Buddies from "./Buddies";
 import { comicSfx } from "./ComicSfx";
 
 const CodeMap = dynamic(() => import("./CodeMap"), {
@@ -24,11 +29,6 @@ type Mode =
   | { kind: "place"; candidate: Candidate }
   | { kind: "error"; message: string };
 
-const QUIPS = [
-  "Unverified. Unmoderated. Unhinged.",
-  "Every code anyone ever typed. None of them checked.",
-  "Trust nobody. Especially us.",
-];
 
 function ago(iso: string) {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -63,13 +63,9 @@ export default function BathroomCodesApp() {
   const [focus, setFocus] = useState<{ lat: number; lng: number; zoom?: number; key: number } | null>(null);
   const [query, setQuery] = useState("");
   const abortRef = useRef<AbortController | null>(null);
-  const [quipIndex, setQuipIndex] = useState(0);
-  const quip = QUIPS[quipIndex];
+  const mapWrapRef = useRef<HTMLDivElement>(null);
+  const [dockOpen, setDockOpen] = useState(false);
 
-  useEffect(() => {
-    const t = setInterval(() => setQuipIndex((i) => (i + 1) % QUIPS.length), 5000);
-    return () => clearInterval(t);
-  }, []);
 
   useEffect(() => {
     fetch("/api/codes")
@@ -98,6 +94,7 @@ export default function BathroomCodesApp() {
   };
 
   const select = useCallback((c: Candidate, fly = false) => {
+    haptic("select");
     setMode({ kind: "place", candidate: c });
     if (fly) setFocus({ lat: c.lat, lng: c.lng, key: Date.now() });
   }, []);
@@ -106,7 +103,23 @@ export default function BathroomCodesApp() {
     async (lat: number, lng: number) => {
       const signal = fresh();
       setClickPoint([lat, lng]);
-      setMode({ kind: "loading", label: "Asking the map goblins what's here…" });
+      // Blade lands ~150ms in: buzz + jolt the map.
+      setTimeout(() => {
+        haptic("select");
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          mapWrapRef.current?.animate(
+            [
+              { transform: "translate(0,0)" },
+              { transform: "translate(-4px,3px)" },
+              { transform: "translate(3px,-2px)" },
+              { transform: "translate(-2px,1px)" },
+              { transform: "translate(0,0)" },
+            ],
+            { duration: 220, easing: "ease-out" },
+          );
+        }
+      }, 150);
+      setMode({ kind: "loading", label: "SNIFFING AROUND…" });
       try {
         const found = await lookupAt(lat, lng, signal);
         // Prefer a spot that already has a code if it's in the results.
@@ -149,8 +162,9 @@ export default function BathroomCodesApp() {
 
   return (
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[var(--night)] text-[var(--paper)] lg:flex-row">
-      {/* MAP */}
-      <div className="relative min-h-0 flex-1">
+      {/* MAP + bottom dock */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div ref={mapWrapRef} className="relative min-h-0 flex-1">
         <CodeMap
           places={places}
           selected={selected}
@@ -161,23 +175,21 @@ export default function BathroomCodesApp() {
         />
 
         <div className="map-halftone pointer-events-none absolute inset-0 z-[400]" />
+        <Buddies />
         {/* Header floating over the map */}
         <header className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="pointer-events-auto w-fit -rotate-1 rounded-xl border-4 border-[var(--ink)] bg-[var(--grape)] px-3 py-1.5 sm:px-4 sm:py-2 shadow-[6px_6px_0_var(--ink)]">
+          <div className="pointer-events-auto w-fit rounded-xl border-4 border-[var(--ink)] bg-[var(--grape)] px-3 py-1.5 sm:px-4 sm:py-2 shadow-[6px_6px_0_var(--ink)]">
             <Link href="/" data-sfx="" className="block">
-              <h1 className="comic-title text-2xl leading-none sm:text-4xl">
+              <h1 className="comic-title whitespace-nowrap text-2xl sm:text-3xl xl:text-4xl">
                 BATHROOM<span className="text-[var(--paper)]"> CODES</span>
               </h1>
             </Link>
-            <p className="hidden font-mono text-[11px] uppercase tracking-widest text-[var(--lilac)] sm:block">
-              Minneapolis · {quip}
-            </p>
           </div>
           <form onSubmit={onSearch} className="pointer-events-auto flex w-full max-w-sm gap-2 sm:mt-1">
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search a place… (or just click the map)"
+              placeholder="Search a place…"
               className="min-w-0 flex-1 rounded-lg border-4 border-[var(--ink)] bg-[var(--paper)] text-[var(--ink)] shadow-[4px_4px_0_var(--ink)] px-3 py-2 text-sm outline-none placeholder:text-[var(--ink)]/50 focus:border-[var(--grape-2)]"
             />
             <button data-sfx="" className="comic-btn bg-[var(--acid)] text-lg">
@@ -187,15 +199,38 @@ export default function BathroomCodesApp() {
         </header>
       </div>
 
+      <Deck places={places} onGo={(p) => select(placeToCandidate(p), true)} onOpenChange={setDockOpen} />
+      </div>
+
       {/* PANEL */}
-      <aside className="joker-panel z-[1001] max-h-[42dvh] w-full overflow-y-auto border-t-[6px] border-[var(--ink)] sm:max-h-[45dvh] lg:max-h-none lg:w-[420px] lg:border-l-[6px] lg:border-t-0">
-        <div className="p-5">
+      <aside className={`joker-panel z-[1001] max-h-[42dvh] w-full ${dockOpen ? "hidden lg:block" : ""} overflow-y-auto border-t-[6px] border-[var(--ink)] sm:max-h-[45dvh] lg:max-h-none lg:w-[420px] lg:border-l-[6px] lg:border-t-0`}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={mode.kind === "place" ? `place-${mode.candidate.id}` : mode.kind}
+            className="p-5"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -40 }}
+            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+          >
           {mode.kind === "idle" && (
             <Intro count={places.length} recent={recent} onPick={(p) => select(placeToCandidate(p), true)} />
           )}
 
           {mode.kind === "loading" && (
-            <p className="animate-pulse py-8 text-center font-display text-2xl text-[var(--acid)]">{mode.label}</p>
+            <div className="flex flex-col items-center gap-4 py-8">
+              <div className="flex gap-2">
+                {[0, 1, 2].map((i) => (
+                  <motion.span
+                    key={i}
+                    className="block h-4 w-4 rounded-full border-2 border-[var(--ink)] bg-[var(--acid)]"
+                    animate={{ y: [0, -14, 0] }}
+                    transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.12 }}
+                  />
+                ))}
+              </div>
+              <p className="text-center font-display text-2xl text-[var(--acid)]">{mode.label}</p>
+            </div>
           )}
 
           {mode.kind === "error" && (
@@ -210,13 +245,18 @@ export default function BathroomCodesApp() {
             <div className="space-y-3">
               <h2 className="comic-title text-3xl">{mode.title}</h2>
               <ul className="space-y-2">
-                {mode.options.map((c) => {
+                {mode.options.map((c, i) => {
                   const known = data?.places[c.id];
                   return (
-                    <li key={c.id}>
+                    <motion.li
+                      key={c.id}
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.05, type: "spring", stiffness: 300, damping: 22 }}
+                    >
                       <button
                         onClick={() => select(c, true)}
-                        className="w-full rounded-lg border-2 border-[var(--grape-2)] bg-[var(--night)]/50 p-3 text-left transition hover:-rotate-1 hover:border-[var(--acid)]"
+                        className="w-full rounded-lg border-2 border-[var(--grape-2)] bg-[var(--night)]/50 p-3 text-left transition hover:-translate-y-0.5 hover:border-[var(--acid)] active:scale-[0.98]"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold">{c.name}</span>
@@ -231,7 +271,7 @@ export default function BathroomCodesApp() {
                           {c.address ? ` · ${c.address}` : ""}
                         </div>
                       </button>
-                    </li>
+                    </motion.li>
                   );
                 })}
               </ul>
@@ -251,7 +291,8 @@ export default function BathroomCodesApp() {
               }}
             />
           )}
-        </div>
+          </motion.div>
+        </AnimatePresence>
       </aside>
     </div>
   );
@@ -260,7 +301,7 @@ export default function BathroomCodesApp() {
 function BackButton({ onClick }: { onClick: () => void }) {
   return (
     <button onClick={onClick} className="font-mono text-sm text-[var(--lilac)] underline-offset-4 hover:text-[var(--acid)] hover:underline">
-      ← back to the chaos
+      ← back
     </button>
   );
 }
@@ -282,36 +323,35 @@ function Intro({
           expression="grin"
           side="right"
           bubbleClassName="max-w-[200px]"
-          quips={["Click a building. Any building.", "I’d trust these codes with my life. Not yours though.", "Fresh codes below! Smell ’em."]}
+          quips={["Click a building. Any building.", "I’d trust these codes with my life. Not yours though.", "Share bathroom codes!"]}
         />
       </div>
-      <div>
-        <h2 className="comic-title text-4xl leading-none">HOW THIS WORKS</h2>
-        <ol className="mt-3 list-inside list-decimal space-y-1 text-sm">
-          <li>Click a building on the map (or search).</li>
-          <li>See its bathroom code.</li>
-          <li>Know a code? Drop it in. We don’t check. At all.</li>
-        </ol>
-      </div>
+
+      <ToiletSlot />
 
       <div className="flex items-baseline gap-2 rounded-lg border-2 border-dashed border-[var(--acid)]/60 p-3">
         <span className="font-display text-5xl text-[var(--acid)]">{count}</span>
         <span className="text-sm text-[var(--lilac)]">
-          {count === 1 ? "building has" : "buildings have"} a code. Probably correct. Probably.
+          {count === 1 ? "building" : "buildings"} with a code
         </span>
       </div>
 
       <div>
-        <h3 className="comic-title mb-2 text-2xl">FRESH CHAOS</h3>
+        <h3 className="comic-title mb-2 text-2xl">LATEST CODES</h3>
         {recent.length === 0 ? (
-          <p className="text-sm text-[var(--lilac)]">Nothing yet. Be the first agent of chaos.</p>
+          <p className="text-sm text-[var(--lilac)]">Share bathroom codes!</p>
         ) : (
           <ul className="space-y-2">
-            {recent.map(({ place, entry }) => (
-              <li key={place.id + entry.at}>
+            {recent.map(({ place, entry }, i) => (
+              <motion.li
+                key={place.id + entry.at}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 + i * 0.06, type: "spring", stiffness: 300, damping: 24 }}
+              >
                 <button
                   onClick={() => onPick(place)}
-                  className="flex w-full items-center justify-between gap-3 rounded-lg bg-[var(--night)]/50 p-2.5 text-left hover:bg-[var(--night)]"
+                  className="flex w-full items-center justify-between gap-3 rounded-lg bg-[var(--night)]/50 p-2.5 text-left transition hover:-translate-y-0.5 hover:bg-[var(--night)] active:scale-[0.98]"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold">{place.name}</span>
@@ -319,7 +359,7 @@ function Intro({
                   </span>
                   <span className="shrink-0 font-mono text-lg text-[var(--acid)]">{entry.code}</span>
                 </button>
-              </li>
+              </motion.li>
             ))}
           </ul>
         )}
@@ -348,9 +388,37 @@ function PlaceView({
 
   const current = place?.codes[0];
   const older = place?.codes.slice(1) ?? [];
+  const [reported, setReported] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set();
+    try {
+      return new Set(JSON.parse(localStorage.getItem("reported-codes") ?? "[]") as string[]);
+    } catch {
+      return new Set();
+    }
+  });
 
-  const submit = async (e: React.FormEvent) => {
+  const report = async (c: CodeEntry, ev: React.MouseEvent) => {
+    const id = `${candidate.id}|${c.at}`;
+    if (reported.has(id)) return;
+    haptic("warning");
+    comicSfx(ev.clientX, ev.clientY, "BUSTED!");
+    const next = new Set(reported).add(id);
+    setReported(next);
+    localStorage.setItem("reported-codes", JSON.stringify([...next]));
+    const res = await fetch("/api/codes/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ placeId: candidate.id, at: c.at }),
+    });
+    if (res.ok) onSaved(await res.json());
+  };
+
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    send("code", e.currentTarget as HTMLFormElement);
+  };
+
+  const send = async (kind: "code" | "open", formEl: HTMLElement | null) => {
     setSaving(true);
     setError(null);
     try {
@@ -363,19 +431,22 @@ function PlaceView({
           address: candidate.address ?? place?.address,
           lat: place?.lat ?? candidate.lat,
           lng: place?.lng ?? candidate.lng,
-          code,
+          code: kind === "open" ? "OPEN" : code,
+          kind,
           note,
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Something broke.");
+      haptic("success");
       onSaved(json);
-      const r = (e.target as HTMLFormElement).getBoundingClientRect();
-      comicSfx(r.left + r.width / 2, r.top, "KA-CHUNK!");
+      const r = formEl?.getBoundingClientRect();
+      if (r) comicSfx(r.left + r.width / 2, r.top, kind === "open" ? "FREEDOM!" : "KA-CHUNK!");
       setCode("");
       setNote("");
       setJustSaved(true);
     } catch (err) {
+      haptic("warning");
       setError((err as Error).message);
     } finally {
       setSaving(false);
@@ -385,8 +456,7 @@ function PlaceView({
   return (
     <div className="space-y-5">
       <div>
-        <p className="font-mono text-xs uppercase tracking-widest text-[var(--lilac)]">{candidate.kind}</p>
-        <h2 className="comic-title text-4xl leading-none text-[var(--paper)]">{place?.name ?? candidate.name}</h2>
+        <h2 className="comic-title text-3xl text-[var(--paper)] sm:text-4xl">{place?.name ?? candidate.name}</h2>
         {(candidate.address ?? place?.address) && (
           <p className="mt-1 text-sm text-[var(--lilac)]">{candidate.address ?? place?.address}</p>
         )}
@@ -396,29 +466,59 @@ function PlaceView({
         <button
           data-sfx="YOINK!"
           onClick={() => {
+            haptic("select");
+            if (current.kind === "open") return;
             navigator.clipboard?.writeText(current.code);
             setCopied(true);
             setTimeout(() => setCopied(false), 1200);
           }}
-          className={`code-card ink-panel relative block w-full rotate-1 overflow-hidden bg-[var(--acid)] p-5 text-left text-[var(--ink)] transition hover:rotate-0 ${justSaved ? "just-saved" : ""}`}
+          className={`code-card ink-panel relative block w-full overflow-hidden bg-[var(--acid)] p-5 text-left text-[var(--ink)] transition ${justSaved ? "just-saved" : ""}`}
           title="Click to copy"
         >
-          <span className="font-mono text-xs uppercase tracking-widest">
-            {copied ? "copied. go." : "the code (allegedly) · tap to copy"}
+          {copied && <span className="block font-display text-lg leading-none">COPIED!</span>}
+          {current.kind === "open" ? (
+            <span key={current.at} className="comic-title block text-5xl text-[var(--paper)] sm:text-6xl">
+              FREE TO PEE
+            </span>
+          ) : (
+          <span key={current.at} className="comic-title block break-all text-5xl text-[var(--paper)] sm:text-6xl">
+            {current.code.split("").map((ch, i) => (
+              <motion.span
+                key={i}
+                className="inline-block"
+                initial={{ y: -40, opacity: 0, scale: 1.6 }}
+                animate={{ y: 0, opacity: 1, scale: 1 }}
+                transition={{ type: "spring", stiffness: 500, damping: 15, delay: 0.15 + i * 0.06 }}
+              >
+                {ch === " " ? "\u00a0" : ch}
+              </motion.span>
+            ))}
           </span>
-          <span className="comic-title block break-all text-6xl text-[var(--paper)]">{current.code}</span>
+          )}
           {current.note && <span className="mt-1 block text-sm">“{current.note}”</span>}
-          <span className="mt-2 block font-mono text-xs opacity-70">dropped {ago(current.at)} by an anonymous clown</span>
+          <span className="mt-2 block font-mono text-xs opacity-70">{ago(current.at)}</span>
         </button>
-      ) : (
+      ) : null}
+      {current && (
+        <div className="-mt-2 flex items-center justify-between gap-3">
+          <span className="font-display text-lg text-[var(--toxic-orange)]">
+            {current.reports ? `🚩 ×${current.reports}${current.kind === "open" ? " LOCKED" : ""}` : ""}
+          </span>
+          <ReportButton
+            done={reported.has(`${candidate.id}|${current.at}`)}
+            onClick={(e) => report(current, e)}
+            label={current.kind === "open" ? "🚩 IT’S LOCKED" : undefined}
+          />
+        </div>
+      )}
+      {!current && (
         <div className="rounded-2xl border-4 border-dashed border-[var(--lilac)]/60 p-5 text-center">
           <p className="comic-title text-3xl text-[var(--toxic-orange)]">NO CODE YET</p>
-          <p className="text-sm text-[var(--lilac)]">Nobody’s cracked this one. You could be the one.</p>
         </div>
       )}
 
       <form onSubmit={submit} className="ink-panel relative space-y-2 bg-[var(--night)] p-4">
-        <h3 className="font-display text-2xl text-[var(--acid)]">{current ? "GOT A NEWER ONE?" : "REPORT THE CODE"}</h3>
+        <h3 className="font-display text-2xl text-[var(--acid)]">{current ? "GOT A NEWER ONE?" : "ADD THE CODE"}</h3>
         <input
           value={code}
           onChange={(e) => setCode(e.target.value)}
@@ -430,28 +530,44 @@ function PlaceView({
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="note (optional): ‘men’s room’, ‘ask for key’…"
+          placeholder="note (optional)"
           maxLength={140}
           className="w-full rounded-lg border-2 border-[var(--grape-2)] bg-[var(--night)] px-3 py-2 text-sm outline-none focus:border-[var(--acid)]"
         />
-        <button disabled={saving} data-sfx="" className="comic-btn relative z-10 w-full bg-[var(--toxic-orange)] text-2xl disabled:opacity-60">
-          {saving ? "SAVING…" : "DROP IT ON THE MAP"}
+        <button disabled={saving} data-sfx="" className="comic-btn relative z-10 w-full bg-[var(--toxic-orange)] text-xl disabled:opacity-60">
+          {saving ? "SAVING…" : "DROP IT"}
+        </button>
+        <button
+          type="button"
+          disabled={saving}
+          data-sfx=""
+          onClick={(e) => send("open", e.currentTarget.closest("form"))}
+          className="comic-btn relative z-10 w-full bg-[var(--acid)] text-xl disabled:opacity-60"
+        >
+          🚽 IT’S OPEN, NO CODE
         </button>
         {error && <p className="text-sm text-[var(--toxic-orange)]">{error}</p>}
-        <p className="text-center font-mono text-[10px] uppercase tracking-widest text-[var(--lilac)]/70">
-          no verification · no takebacks · no regrets
-        </p>
       </form>
 
       {older.length > 0 && (
         <div>
-          <h3 className="mb-2 font-display text-xl text-[var(--lilac)]">PREVIOUS CODES (ALSO PROBABLY WRONG)</h3>
-          <ul className="space-y-1">
-            {older.map((c) => (
-              <li key={c.at} className="flex justify-between gap-3 text-sm">
+          <h3 className="mb-2 font-display text-xl text-[var(--lilac)]">PREVIOUS CODES</h3>
+          <ul className="space-y-1.5">
+            {older.map((c, i) => (
+              <motion.li
+                key={c.at}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 + i * 0.05 }}
+                className="flex items-center justify-between gap-3 text-sm"
+              >
                 <span className="font-mono text-[var(--paper)]/80 line-through decoration-[var(--toxic-orange)]">{c.code}</span>
-                <span className="text-[var(--lilac)]">{ago(c.at)}</span>
-              </li>
+                <span className="ml-auto text-[var(--lilac)]">
+                  {c.reports ? `🚩${c.reports} · ` : ""}
+                  {ago(c.at)}
+                </span>
+                <ReportButton small done={reported.has(`${candidate.id}|${c.at}`)} onClick={(e) => report(c, e)} />
+              </motion.li>
             ))}
           </ul>
         </div>
@@ -459,5 +575,32 @@ function PlaceView({
 
       <BackButton onClick={onBack} />
     </div>
+  );
+}
+
+function ReportButton({
+  done,
+  onClick,
+  small = false,
+  label,
+}: {
+  done: boolean;
+  onClick: (e: React.MouseEvent) => void;
+  small?: boolean;
+  label?: string;
+}) {
+  return (
+    <motion.button
+      type="button"
+      disabled={done}
+      onClick={onClick}
+      whileTap={{ scale: 0.85 }}
+      title={done ? "You reported this one" : "Report: this code didn't work"}
+      className={`shrink-0 rounded-lg border-[3px] border-[var(--ink)] font-display shadow-[3px_3px_0_var(--ink)] transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none ${
+        done ? "bg-[var(--lilac)] text-[var(--ink)]" : "bg-[var(--toxic-orange)] text-[var(--ink)]"
+      } ${small ? "px-1.5 py-0 text-xs" : "px-2.5 py-1 text-sm"}`}
+    >
+      {done ? "REPORTED" : small ? "🚩" : (label ?? "🚩 DIDN’T WORK")}
+    </motion.button>
   );
 }
